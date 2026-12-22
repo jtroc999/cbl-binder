@@ -8061,7 +8061,7 @@ let cards = [];        // [{db, link, celeb, type, count}]
 // Bump this with every update — lets you confirm at a glance whether you're on the latest copy.
 // Date-based versioning: v[mm.dd.yy].[deployment# for that day].
 // Same calendar day + another change = increment the last number. New day = reset to 1.
-const BINDER_VERSION = 'v11.18.26.2';
+const BINDER_VERSION = 'v12.22.26.1';
 let targets = null;    // {tier1:[{name,priority}], tier2:[{name}], tier3:[{name}], tier4:[{name}]}
 let sortState = {key:'celeb', dir:1};
 
@@ -8076,11 +8076,12 @@ const DEFAULT_TARGETS = {
     {name:"Leighton Meester", priority:"Low"},
     {name:"Krystal Boyd", priority:"Low"},
     {name:"Jessica Alba", priority:"Low"},
-    {name:"Anne Hathaway", priority:"Low"}
+    {name:"Anne Hathaway", priority:"Low"},
+    {name:"Olivia Rodrigo", priority:"Medium"}
   ],
-  tier2: ["Rachel Bilson","Olivia Cooke","Olivia Dunne","Kate Beckinsale","Eliza Dushku","Jennifer Love Hewitt","Olivia Rodrigo","Isabela Merced"],
+  tier2: ["Rachel Bilson","Olivia Cooke","Olivia Dunne","Kate Beckinsale","Eliza Dushku","Jennifer Love Hewitt","Isabela Merced"],
   tier3: ["Marketa Stroblova"],
-  tier4: ["Rachel Cook", "Alicia Vikander"]
+  tier4: ["Rachel Cook", "Alicia Vikander", "Jamie Chung", "Gal Gadot"]
 };
 
 /* ============================================================
@@ -8142,6 +8143,19 @@ async function loadTargets(){
     if(!targets.tier4Alicia){
       if(!targets.tier4.includes('Alicia Vikander')) targets.tier4.push('Alicia Vikander');
       targets.tier4Alicia = true; await saveTargets();
+    }
+    // One-time (Dec 22): Olivia Rodrigo moves from Target 2 to Target 1; Jamie Chung and Gal Gadot join Target 4.
+    // Flags keep these from coming back if removed or moved later.
+    if(!targets.tier1Rodrigo){
+      targets.tier2 = (targets.tier2||[]).filter(n => (n && n.name ? n.name : n) !== 'Olivia Rodrigo');
+      if(!(targets.tier1||[]).some(t => t.name === 'Olivia Rodrigo')) targets.tier1.push({name:'Olivia Rodrigo', priority:'Medium'});
+      targets.tier1Rodrigo = true; await saveTargets();
+    }
+    if(!targets.tier4ChungGadot){
+      for(const n of ['Jamie Chung','Gal Gadot']){
+        if(!targets.tier4.includes(n)) targets.tier4.push(n);
+      }
+      targets.tier4ChungGadot = true; await saveTargets();
     }
   }catch(e){ targets = JSON.parse(JSON.stringify(DEFAULT_TARGETS)); }
 }
